@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CampusConnect | Make campus feel closer</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
+  <script src="auth.js"></script>
+  <script>CC.requireLogin();</script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#"><span class="brand-mark">CC</span><span>Campus<span class="brand-blue">Connect</span></span></a>
+    <nav class="nav">
+      <a class="active" href="#discover">Discover</a>
+      <a href="#friends">Friends</a>
+      <a href="#messages">Messages</a>
+    </nav>
+    <div class="header-actions">
+      <a class="dev-link" id="devLink" href="dashboard.html" hidden>Dashboard</a>
+      <button class="icon-btn" aria-label="Notifications" title="Notifications">♧</button>
+      <div class="mini-avatar" id="headerAvatar">K</div>
+      <span class="profile-name" id="headerName">Kwaku</span>
+      <button class="logout-btn" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar">
+      <section class="profile-card">
+        <div class="cover"></div>
+        <div class="avatar large" id="profileAvatar">K</div>
+        <h3 id="profileFullName">Kwaku Mensah</h3>
+        <p class="muted" id="profileRole">University student</p>
+        <div class="profile-meta"><span id="profileHostel">📍 Sunyani, Ghana</span><span>🎓 Campus life</span></div>
+        <button class="outline-btn" id="editProfile">Edit profile</button>
+      </section>
+      <div class="side-links">
+        <a class="side-link selected" href="#discover"><span>✨</span> Discover people</a>
+        <a class="side-link" href="#friends"><span>👥</span> My friends <span class="count">3</span></a>
+        <a class="side-link" href="#messages"><span>💬</span> Messages <span class="count">2</span></a>
+        <a class="side-link" href="#events"><span>🎉</span> Campus hangouts</a>
+      </div>
+      <div class="sidebar-note"><span class="note-icon">💙</span><strong>Good friendships start here.</strong><p>Be kind, be yourself, and make campus memories.</p></div>
+    </aside>
+
+    <section class="main-content" id="discover">
+      <div class="announcement" id="announcement" hidden></div>
+      <div class="welcome">
+        <div><p class="eyebrow">YOUR CAMPUS, YOUR COMMUNITY</p><h1>Meet your next <span>campus friend.</span></h1><p class="muted">Connect with students, share interests, and make university life more fun.</p></div>
+        <div class="welcome-emoji">🤝</div>
+      </div>
+
+      <div class="search-row">
+        <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="Search students by name or interest…"></label>
+        <button class="filter-btn" id="filterBtn">☷ Filters</button>
+      </div>
+      <div class="chips" id="chips">
+        <button class="chip active" data-filter="All">All students</button>
+        <button class="chip" data-filter="New">New on campus</button>
+        <button class="chip" data-filter="Music">Music lovers</button>
+        <button class="chip" data-filter="Sports">Sports</button>
+        <button class="chip" data-filter="Outgoing">Outgoing</button>
+      </div>
+
+      <div class="section-heading"><div><h2>People you may like</h2><p class="muted">Students with interests that match yours</p></div><a href="#discover" id="seeAll">See all ↗</a></div>
+      <div class="people-grid" id="peopleGrid"></div>
+
+      <section class="friends-section" id="friends">
+        <div class="section-heading"><div><h2>Your friend circle</h2><p class="muted">Keep up with the people you connect with</p></div></div>
+        <div class="friend-strip">
+          <div class="friend"><div class="avatar pink">A</div><strong>Akosua</strong><small>Online now</small></div>
+          <div class="friend"><div class="avatar green">J</div><strong>Jay</strong><small>Online now</small></div>
+          <div class="friend"><div class="avatar orange">M</div><strong>Maame</strong><small>Last seen 1h ago</small></div>
+          <button class="add-friend" id="findFriends">＋<span>Find friends</span></button>
+        </div>
+      </section>
+    </section>
+
+    <aside class="rightbar">
+      <section class="panel" id="messages">
+        <div class="panel-heading"><h3>Messages</h3><button class="dots" aria-label="More">···</button></div>
+        <label class="mini-search"><span>⌕</span><input id="messageSearch" placeholder="Search chats"></label>
+        <div class="chat-list" id="chatList">
+          <button class="chat-item" data-name="Akosua"><div class="avatar pink">A<span class="online"></span></div><div class="chat-info"><strong>Akosua</strong><p>Hey! How was your lecture?</p></div><time>10:42</time></button>
+          <button class="chat-item" data-name="Jay"><div class="avatar green">J<span class="online"></span></div><div class="chat-info"><strong>Jay</strong><p>Let's hang out later 🙂</p></div><time>09:18</time></button>
+          <button class="chat-item" data-name="Maame"><div class="avatar orange">M</div><div class="chat-info"><strong>Maame</strong><p>Thanks for connecting!</p></div><time>Yesterday</time></button>
+        </div>
+        <div class="chat-preview" id="chatPreview"><p class="muted">Choose a chat to preview your conversation.</p></div>
+      </section>
+      <section class="panel hangout" id="events">
+        <div class="panel-heading"><h3>Campus hangout</h3><span class="event-icon">☕</span></div>
+        <h4>Get to know each other</h4>
+        <p class="muted">A friendly coffee meetup or a walk around campus can be a great start.</p>
+        <button class="primary-btn" id="planHangout">Plan a hangout</button>
+      </section>
+      <section class="safety"><span>🛡️</span><div><strong>Stay safe, stay friendly</strong><p>Meet in public places and respect everyone's boundaries.</p><a href="#" id="safetyLink">Community guidelines →</a></div></section>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+  <dialog id="modal">
+    <div class="modal-head"><h3 id="modalTitle">CampusConnect</h3><button class="close-modal" id="closeModal">×</button></div>
+    <div id="modalBody"></div>
+  </dialog>
+  <script src="script.js"></script>
+</body>
+</html>

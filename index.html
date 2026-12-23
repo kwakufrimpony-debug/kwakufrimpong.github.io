@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Akwaaba | CampusConnect UENR</title>
+  <script src="auth.js"></script>
+  <style>
+    /* UENR logo colours: blue (river), green (growth), yellow (wisdom), brown (humility) */
+    :root{--blue:#0a2f6b;--blue-2:#1450a8;--green:#1b7a3a;--gold:#f2b705;--brown:#6b3f1d;--cream:#fff8e7;--ink:#1c2233;--line:#eadfc4}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-height:100%}
+    body{font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;color:var(--ink);background:var(--cream);font-size:15px}
+    [hidden]{display:none!important}
+
+    .page{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr}
+
+    /* ---------- Left: greeting ---------- */
+    .hero{position:relative;color:#fff;display:flex;flex-direction:column;overflow:hidden;
+      background:linear-gradient(160deg,var(--blue) 0%,#0f4a8f 55%,var(--green) 130%)}
+    .hero[data-period="afternoon"]{background:linear-gradient(160deg,#0d4a9c 0%,#1b7a3a 100%)}
+    .hero[data-period="evening"]{background:linear-gradient(160deg,#2a1c4a 0%,#6b3f1d 70%,#b8741a 130%)}
+    .hero[data-period="night"]{background:linear-gradient(160deg,#07172f 0%,#0a2f6b 100%)}
+    .kente{height:16px;flex:none;background:repeating-linear-gradient(90deg,var(--gold) 0 18px,var(--green) 18px 36px,var(--blue-2) 36px 54px,var(--brown) 54px 72px,#fff 72px 76px)}
+    .zigzag{height:26px;flex:none;background-color:var(--green);
+      background-image:linear-gradient(135deg,var(--gold) 25%,transparent 25%),linear-gradient(225deg,var(--gold) 25%,transparent 25%),linear-gradient(315deg,var(--gold) 25%,transparent 25%),linear-gradient(45deg,var(--gold) 25%,transparent 25%);
+      background-size:26px 26px;background-position:-13px 0,-13px 0,0 0,0 0}
+    .hero-body{flex:1;padding:36px 8% 28px;display:flex;flex-direction:column;justify-content:space-between;gap:28px;position:relative}
+    /* faint woven pattern behind the text */
+    .hero-body:before{content:"";position:absolute;inset:0;opacity:.07;pointer-events:none;
+      background:repeating-linear-gradient(45deg,#fff 0 2px,transparent 2px 22px),repeating-linear-gradient(-45deg,#fff 0 2px,transparent 2px 22px)}
+    .hero-body>*{position:relative}
+    .brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;letter-spacing:-.4px}
+    .brand-mark{background:var(--gold);color:var(--blue);border-radius:10px;padding:8px 8px;font-size:13px;font-weight:800}
+    .period-icon{font-size:54px;line-height:1;margin-bottom:6px}
+    .twi{font-family:Georgia,'Times New Roman',serif;font-size:clamp(54px,8vw,92px);line-height:1;margin:0;font-weight:700;letter-spacing:-1px;color:var(--gold)}
+    .twi-en{margin:10px 0 0;font-size:18px;opacity:.9}
+    .welcome-line{margin:22px 0 0;font-size:16px;line-height:1.6;max-width:430px;opacity:.92}
+    .welcome-line b{color:var(--gold)}
+    .clock{font-variant-numeric:tabular-nums;font-size:34px;font-weight:700;letter-spacing:1px}
+    .date{opacity:.85;margin-top:2px}
+    .motto{display:flex;gap:10px;flex-wrap:wrap;font-weight:700;font-size:13px}
+    .motto span{border:1px solid #ffffff55;border-radius:20px;padding:6px 12px}
+    .motto span:nth-child(1){border-color:var(--gold)}
+    .motto span:nth-child(2){border-color:#6fd18f}
+    .motto span:nth-child(3){border-color:#8fb7ff}
+
+    /* ---------- Right: form ---------- */
+    .side{display:flex;flex-direction:column;background:var(--cream)}
+    .side-inner{flex:1;display:grid;place-items:center;padding:30px 24px}
+    .card{width:min(430px,100%);background:#fff;border:1px solid var(--line);border-top:5px solid var(--gold);border-radius:18px;padding:28px 26px;box-shadow:0 18px 50px #6b3f1d1a}
+    .card h1{margin:0 0 4px;font-size:24px;color:var(--blue);letter-spacing:-.4px}
+    .sub{margin:0 0 18px;color:#6c6a5f;line-height:1.5;font-size:14px}
+    .tabs{display:flex;background:#f6efd9;border-radius:11px;padding:4px;gap:4px}
+    .tab{flex:1;padding:10px;border:0;border-radius:8px;background:transparent;color:#7a6a45;font:inherit;font-weight:700;cursor:pointer}
+    .tab.active{background:var(--blue);color:#fff}
+    label{display:block;font-weight:600;font-size:12px;margin:14px 0 6px;color:#3b3a33}
+    input,select{width:100%;padding:12px;border:1px solid #d9ceb0;border-radius:10px;background:#fffdf6;font:inherit;color:var(--ink)}
+    input:focus,select:focus,.tab:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:1px;border-color:var(--blue)}
+    .btn{margin-top:20px;width:100%;padding:13px;border:0;border-radius:11px;background:var(--green);color:#fff;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+    .btn:hover{background:#14622d}
+    .form-error{color:#b3261e;font-size:13px;min-height:18px;margin:12px 0 0}
+    .help{margin:14px 0 0;font-size:12px;color:#7a7766;line-height:1.5;border-top:1px dashed var(--line);padding-top:12px}
+
+    @media(max-width:860px){
+      .page{grid-template-columns:1fr}
+      .hero-body{padding:22px 7% 22px;gap:16px}
+      .period-icon{font-size:36px}
+      .welcome-line,.motto{display:none}
+      .clock{font-size:24px}
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <section class="hero" id="hero" data-period="morning">
+      <div class="kente"></div>
+      <div class="hero-body">
+        <div class="brand"><span class="brand-mark">CC</span><span>CampusConnect UENR</span></div>
+        <div>
+          <div class="period-icon" id="icon" aria-hidden="true">🌅</div>
+          <h2 class="twi" id="twi">Maakye</h2>
+          <p class="twi-en" id="twiEn">Good morning, in Twi</p>
+          <p class="welcome-line"><b>Akwaaba!</b> Welcome to the home of UENR students in Sunyani. Log in to meet friends, find your people and make campus feel closer.</p>
+        </div>
+        <div>
+          <div class="clock" id="clock">--:--:--</div>
+          <div class="date" id="date"></div>
+        </div>
+        <div class="motto"><span>Knowledge</span><span>Integrity</span><span>Impact</span></div>
+      </div>
+      <div class="zigzag"></div>
+      <div class="kente"></div>
+    </section>
+
+    <section class="side">
+      <div class="kente"></div>
+      <div class="side-inner">
+        <main class="card">
+          <h1>Akwaaba, log in</h1>
+          <p class="sub">Use your name, index number and the campus security code.</p>
+
+          <div class="tabs" role="tablist">
+            <button class="tab active" id="tabStudent" role="tab" type="button">Student</button>
+            <button class="tab" id="tabDev" role="tab" type="button">Developer</button>
+          </div>
+
+          <form id="studentForm" autocomplete="off">
+            <label for="sName">Full name</label>
+            <input id="sName" placeholder="e.g. Akosua Owusu" required>
+            <label for="sIndex">Index number</label>
+            <input id="sIndex" placeholder="UEB1234567" required>
+            <label for="sHostel">Your hostel in Sunyani</label>
+            <select id="sHostel" required></select>
+            <label for="sCode">Security code</label>
+            <input id="sCode" placeholder="Enter the campus security code" required>
+            <button class="btn" type="submit">Log in</button>
+          </form>
+
+          <form id="devForm" autocomplete="off" hidden>
+            <label for="dName">Developer name</label>
+            <input id="dName" required>
+            <label for="dPass">Password</label>
+            <input id="dPass" type="password" required>
+            <button class="btn" type="submit">Open dashboard</button>
+          </form>
+
+          <p class="form-error" id="error" role="alert"></p>
+          <p class="help" id="studentHelp">No login yet? Ask the developer to create your student profile.</p>
+        </main>
+      </div>
+      <div class="zigzag"></div>
+    </section>
+  </div>
+
+  <script>
+    if (typeof CC === "undefined") {
+      document.body.innerHTML = "<p style='padding:30px;font-family:sans-serif'>auth.js was not found. Keep all CampusConnect files in the same folder.</p>";
+    }
+    const $ = id => document.getElementById(id);
+
+    // Already logged in? Go straight in.
+    (function () {
+      const s = CC.session();
+      if (s) location.replace(s.role === "developer" ? "dashboard.html" : "home.html");
+    })();
+
+    /* ---------- Twi greeting by time of day (device clock) ---------- */
+    function period(h) {
+      if (h >= 5  && h < 12) return { key: "morning",   tw: "Maakye", en: "Good morning",   icon: "🌅" };
+      if (h >= 12 && h < 17) return { key: "afternoon", tw: "Maaha",  en: "Good afternoon", icon: "☀️" };
+      if (h >= 17 && h < 21) return { key: "evening",   tw: "Maadwo", en: "Good evening",   icon: "🌇" };
+      return { key: "night", tw: "Da yie", en: "Good night, sleep well", icon: "🌙" };
+    }
+    function tick() {
+      const now = new Date(), p = period(now.getHours());
+      $("hero").dataset.period = p.key;
+      $("icon").textContent = p.icon;
+      $("twi").textContent = p.tw;
+      $("twiEn").textContent = p.en + ", in Twi";
+      $("clock").textContent = now.toLocaleTimeString("en-GB");
+      $("date").textContent = now.toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    }
+    tick(); setInterval(tick, 1000);
+
+    /* ---------- Forms ---------- */
+    const studentForm = $("studentForm"), devForm = $("devForm"), errorBox = $("error");
+    $("sHostel").innerHTML = '<option value="">Select your hostel</option>' +
+      CC.hostels().map(h => `<option>${CC.esc(h)}</option>`).join("");
+
+    function showTab(dev) {
+      $("tabStudent").classList.toggle("active", !dev);
+      $("tabDev").classList.toggle("active", dev);
+      studentForm.hidden = dev; devForm.hidden = !dev; $("studentHelp").hidden = dev;
+      errorBox.textContent = "";
+    }
+    $("tabStudent").onclick = () => showTab(false);
+    $("tabDev").onclick = () => showTab(true);
+
+    // Lock for 60 seconds after 5 wrong attempts (browser-side only).
+    function lockedFor() {
+      const l = CC.read("cc_lock", { count: 0, until: 0 });
+      return Math.max(0, Math.ceil((l.until - Date.now()) / 1000));
+    }
+    function fail(msg) {
+      const l = CC.read("cc_lock", { count: 0, until: 0 });
+      l.count += 1;
+      if (l.count >= 5) { l.until = Date.now() + 60000; l.count = 0; msg = "Too many attempts. Wait 60 seconds and try again."; }
+      CC.write("cc_lock", l); errorBox.textContent = msg;
+    }
+    function clearLock() { CC.write("cc_lock", { count: 0, until: 0 }); }
+
+    studentForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const wait = lockedFor();
+      if (wait) { errorBox.textContent = `Too many attempts. Try again in ${wait}s.`; return; }
+      const name = $("sName").value, index = $("sIndex").value.trim().toUpperCase();
+      const hostel = $("sHostel").value, code = $("sCode").value.trim().toUpperCase();
+      if (!hostel) { errorBox.textContent = "Select your hostel."; return; }
+      const account = CC.accounts().find(a =>
+        CC.norm(a.name) === CC.norm(name) && a.index.toUpperCase() === index);
+      if (!account || code !== CC.securityCode().toUpperCase()) { fail("Those details don't match. Check them and try again."); return; }
+      clearLock();
+      CC.startSession({ role: "student", name: account.name, index: account.index, hostel });
+      location.href = "home.html";
+    });
+
+    devForm.addEventListener("submit", e => {
+      e.preventDefault();
+      const wait = lockedFor();
+      if (wait) { errorBox.textContent = `Too many attempts. Try again in ${wait}s.`; return; }
+      if (!CC.isDevName($("dName").value) || !CC.samePass($("dPass").value, CC.devPass())) {
+        fail("Those details don't match. Check them and try again."); return;
+      }
+      clearLock();
+      CC.startSession({ role: "developer", name: CC.DEV_NAME });
+      location.href = "dashboard.html";
+    });
+  </script>
+</body>
+</html>

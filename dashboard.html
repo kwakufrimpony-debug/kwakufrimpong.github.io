@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Developer dashboard | CampusConnect</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="auth.css">
+  <script src="auth.js"></script>
+  <script>CC.requireLogin("developer");</script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="dashboard.html"><span class="brand-mark">CC</span><span>Campus<span class="brand-blue">Connect</span></span></a>
+    <div class="header-actions">
+      <a class="dev-link" href="home.html">View site</a>
+      <button class="logout-btn" id="logout">Log out</button>
+    </div>
+  </header>
+
+  <main class="dash">
+    <div>
+      <h1>Developer dashboard</h1>
+      <p class="muted" id="hello"></p>
+    </div>
+    <div class="notice">Changes are saved in this browser only. They show on this computer, not on other students' devices, until the site has a real server (see README).</div>
+
+    <section class="panel dash-form">
+      <h2>Today's update</h2>
+      <p class="muted">Shown as a banner at the top of the site for every logged-in student on this browser.</p>
+      <label for="annTitle">Title</label>
+      <input id="annTitle" placeholder="e.g. Welcome week meetup">
+      <label for="annBody">Message</label>
+      <textarea id="annBody" placeholder="What should students know today?"></textarea>
+      <div class="btn-row">
+        <button class="primary-btn" id="annSave" type="button">Publish update</button>
+        <button class="ghost-btn" id="annClear" type="button">Remove banner</button>
+      </div>
+    </section>
+
+    <div class="dash-grid">
+      <section class="panel dash-form">
+        <h2 id="formTitle">Add a student profile</h2>
+        <p class="muted">Add a photo and details. The card appears on the Discover page.</p>
+        <label for="pName">Name</label><input id="pName">
+        <div class="row2">
+          <div><label for="pSchool">University</label><input id="pSchool" value="UENR"></div>
+          <div><label for="pYear">Level</label><input id="pYear" placeholder="Level 100"></div>
+        </div>
+        <label for="pBio">Bio</label><textarea id="pBio"></textarea>
+        <label for="pTags">Interests (comma separated)</label><input id="pTags" placeholder="Music, Sports, New">
+        <div class="row2">
+          <div><label for="pStatus">Status</label><select id="pStatus"><option>Online</option><option>Away</option></select></div>
+          <div><label for="pPhoto">Photo</label><input id="pPhoto" type="file" accept="image/*"></div>
+        </div>
+        <div class="photo-preview" id="photoPreview">Photo</div>
+        <div class="btn-row">
+          <button class="primary-btn" id="pSave" type="button">Save profile</button>
+          <button class="ghost-btn" id="pCancel" type="button" hidden>Cancel</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Student profiles</h2>
+        <p class="muted">Edit a card, change its photo, or remove it.</p>
+        <div class="list" id="profileList"></div>
+      </section>
+    </div>
+
+    <section class="panel dash-form">
+      <h2>Approved students</h2>
+      <p class="muted">Only students listed here can log in. Add a student's name and index number (UEB followed by 7 digits) to approve them.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Name</th><th>Index number</th><th></th></tr></thead>
+        <tbody id="accountRows"></tbody>
+      </table></div>
+      <div class="row2">
+        <div><label for="aName">Student name</label><input id="aName"></div>
+        <div><label for="aIndex">Index number</label><input id="aIndex" placeholder="e.g. UEB3525926"></div>
+      </div>
+      <button class="primary-btn" id="aAdd" type="button">Approve student</button>
+    </section>
+
+    <div class="dash-grid">
+      <section class="panel dash-form">
+        <h2>Sunyani hostels</h2>
+        <p class="muted">These fill the hostel dropdown on the login page.</p>
+        <div class="list" id="hostelList"></div>
+        <label for="hName">Add a hostel</label>
+        <input id="hName" placeholder="Hostel name">
+        <button class="primary-btn" id="hAdd" type="button">Add hostel</button>
+      </section>
+
+      <section class="panel dash-form">
+        <h2>Security</h2>
+        <p class="muted">Student security code today: <code id="codeNow"></code> (UEB + the current year, updates itself every 1 January).</p>
+        <label for="newPass">New developer password</label>
+        <input id="newPass" type="password" autocomplete="new-password">
+        <button class="primary-btn" id="passSave" type="button">Change password</button>
+      </section>
+    </div>
+  </main>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const me = CC.requireLogin("developer");
+    $("hello").textContent = "Signed in as " + me.name + ".";
+    $("codeNow").textContent = CC.securityCode();
+    $("logout").onclick = () => CC.logout();
+
+    function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2500); }
+    function save(key, val) { if (!CC.write(key, val)) toast("Could not save. Browser storage is full or blocked."); }
+    const colors = ["pink","green","orange","purple","teal","blue"];
+
+    /* ---------- Daily update ---------- */
+    (function () {
+      const a = CC.announcement();
+      if (a) { $("annTitle").value = a.title; $("annBody").value = a.body; }
+      $("annSave").onclick = () => {
+        const title = $("annTitle").value.trim(), body = $("annBody").value.trim();
+        if (!title && !body) { toast("Write a title or message first."); return; }
+        save("cc_announcement", { title, body, date: new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) });
+        toast("Update published.");
+      };
+      $("annClear").onclick = () => { localStorage.removeItem("cc_announcement"); $("annTitle").value = ""; $("annBody").value = ""; toast("Banner removed."); };
+    })();
+
+    /* ---------- Profiles ---------- */
+    let editingId = null, photoData = null;
+
+    function avatarHTML(s) {
+      return s.photo ? `<div class="avatar"><img src="${s.photo}" alt=""></div>`
+                     : `<div class="avatar ${CC.esc(s.color)}">${CC.esc(s.initial)}</div>`;
+    }
+    function renderProfiles() {
+      const list = CC.students();
+      $("profileList").innerHTML = list.length ? list.map(s => `
+        <div class="list-item">${avatarHTML(s)}
+          <div class="grow"><strong>${CC.esc(s.name)}</strong><span>${CC.esc(s.school)} · ${CC.esc(s.year)}</span></div>
+          <button class="small-btn" data-edit="${s.id}">Edit</button>
+          <button class="danger-btn" data-del="${s.id}">Delete</button>
+        </div>`).join("") : '<p class="muted">No profiles yet. Add one on the left.</p>';
+    }
+    function resetForm() {
+      editingId = null; photoData = null;
+      ["pName","pBio","pTags","pYear"].forEach(i => $(i).value = "");
+      $("pSchool").value = "UENR"; $("pStatus").value = "Online"; $("pPhoto").value = "";
+      $("photoPreview").textContent = "Photo";
+      $("formTitle").textContent = "Add a student profile";
+      $("pCancel").hidden = true; $("pSave").textContent = "Save profile";
+    }
+    // Shrink the photo to a 240x240 square so it fits in browser storage.
+    function shrinkImage(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image(), url = URL.createObjectURL(file);
+        img.onload = () => {
+          const size = 240, c = document.createElement("canvas"); c.width = c.height = size;
+          const m = Math.min(img.width, img.height), sx = (img.width - m) / 2, sy = (img.height - m) / 2;
+          c.getContext("2d").drawImage(img, sx, sy, m, m, 0, 0, size, size);
+          URL.revokeObjectURL(url); resolve(c.toDataURL("image/jpeg", 0.8));
+        };
+        img.onerror = () => reject(new Error("bad image"));
+        img.src = url;
+      });
+    }
+    $("pPhoto").onchange = async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { photoData = await shrinkImage(f); $("photoPreview").innerHTML = `<img src="${photoData}" alt="">`; }
+      catch (err) { toast("That file isn't a readable image."); }
+    };
+    $("pSave").onclick = () => {
+      const name = $("pName").value.trim();
+      if (!name) { toast("Enter a name."); return; }
+      const list = CC.students();
+      const data = {
+        name, school: $("pSchool").value.trim() || "UENR", year: $("pYear").value.trim() || "Level 100",
+        bio: $("pBio").value.trim(), status: $("pStatus").value,
+        tags: $("pTags").value.split(",").map(t => t.trim()).filter(Boolean).slice(0, 3),
+        initial: name[0].toUpperCase()
+      };
+      if (editingId) {
+        const s = list.find(x => x.id === editingId);
+        Object.assign(s, data); if (photoData) s.photo = photoData;
+      } else {
+        const id = list.reduce((m, s) => Math.max(m, s.id), 0) + 1;
+        list.push({ id, color: colors[id % colors.length], ...data, ...(photoData ? { photo: photoData } : {}) });
+      }
+      save("cc_students", list); renderProfiles(); resetForm(); toast("Profile saved.");
+    };
+    $("pCancel").onclick = resetForm;
+    $("profileList").onclick = e => {
+      const ed = e.target.closest("[data-edit]"), del = e.target.closest("[data-del]");
+      if (ed) {
+        const s = CC.students().find(x => x.id === Number(ed.dataset.edit)); editingId = s.id; photoData = null;
+        $("pName").value = s.name; $("pSchool").value = s.school; $("pYear").value = s.year; $("pBio").value = s.bio;
+        $("pTags").value = s.tags.join(", "); $("pStatus").value = s.status;
+        $("photoPreview").innerHTML = s.photo ? `<img src="${s.photo}" alt="">` : "Photo";
+        $("formTitle").textContent = "Edit profile"; $("pSave").textContent = "Update profile"; $("pCancel").hidden = false;
+        scrollTo({ top: $("formTitle").offsetTop - 90, behavior: "smooth" });
+      }
+      if (del && confirm("Delete this profile?")) {
+        save("cc_students", CC.students().filter(x => x.id !== Number(del.dataset.del)));
+        renderProfiles(); if (editingId === Number(del.dataset.del)) resetForm();
+      }
+    };
+
+    /* ---------- Student logins ---------- */
+    function renderAccounts() {
+      const accs = CC.accounts();
+      $("accountRows").innerHTML = !accs.length ? '<tr><td colspan="3" style="white-space:normal;color:#8490a7">No student approved yet. Add one below.</td></tr>' : accs.map((a, i) => `
+        <tr><td>${CC.esc(a.name)}</td><td><code>${CC.esc(a.index)}</code></td>
+        <td><button class="danger-btn" data-adel="${i}">Remove</button></td></tr>`).join("");
+    }
+    $("aAdd").onclick = () => {
+      const name = $("aName").value.trim().replace(/\s+/g, " "), index = $("aIndex").value.trim().toUpperCase();
+      if (!name) { toast("Enter the student's name."); return; }
+      if (!/^UEB\d{7}$/.test(index)) { toast("Index number must be UEB followed by 7 digits."); return; }
+      const list = CC.accounts();
+      if (list.some(a => a.index === index)) { toast("That index number is already approved."); return; }
+      list.push({ name, index });
+      save("cc_accounts2", list); renderAccounts(); $("aName").value = ""; $("aIndex").value = ""; toast("Student approved. They can log in now.");
+    };
+    $("accountRows").onclick = e => {
+      const b = e.target.closest("[data-adel]"); if (!b) return;
+      if (confirm("Remove this student?")) { const l = CC.accounts(); l.splice(Number(b.dataset.adel), 1); save("cc_accounts2", l); renderAccounts(); }
+    };
+
+    /* ---------- Hostels ---------- */
+    function renderHostels() {
+      $("hostelList").innerHTML = CC.hostels().map((h, i) => `
+        <div class="list-item"><div class="grow"><strong>${CC.esc(h)}</strong></div>
+        <button class="danger-btn" data-hdel="${i}">Remove</button></div>`).join("");
+    }
+    $("hAdd").onclick = () => {
+      const n = $("hName").value.trim(); if (!n) { toast("Enter a hostel name."); return; }
+      const l = CC.hostels(); if (l.some(h => CC.norm(h) === CC.norm(n))) { toast("Already in the list."); return; }
+      const other = l.findIndex(h => CC.norm(h).startsWith("other"));
+      l.splice(other === -1 ? l.length : other, 0, n); // keep "Other" last
+      save("cc_hostels", l); renderHostels(); $("hName").value = ""; toast("Hostel added.");
+    };
+    $("hostelList").onclick = e => {
+      const b = e.target.closest("[data-hdel]"); if (!b) return;
+      const l = CC.hostels(); l.splice(Number(b.dataset.hdel), 1); save("cc_hostels", l); renderHostels();
+    };
+
+    /* ---------- Developer password ---------- */
+    $("passSave").onclick = () => {
+      const p = $("newPass").value;
+      if (p.length < 8) { toast("Use at least 8 characters."); return; }
+      save("cc_devpass", p); $("newPass").value = ""; toast("Developer password changed.");
+    };
+
+    renderProfiles(); renderAccounts(); renderHostels();
+  </script>
+</body>
+</html>
